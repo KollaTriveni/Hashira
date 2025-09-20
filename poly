@@ -1,0 +1,77 @@
+#include <bits/stdc++.h>
+using namespace std;
+using BigInt = __int128;
+
+string toString(__int128 x) {
+    if (x == 0) return "0";
+    bool neg = x < 0;
+    if (neg) x = -x;
+    string s;
+    while (x > 0) {
+        s.push_back('0' + x % 10);
+        x /= 10;
+    }
+    if (neg) s.push_back('-');
+    reverse(s.begin(), s.end());
+    return s;
+}
+
+__int128 fromBase(const string &s, int base) {
+    __int128 val = 0;
+    for (char c : s) {
+        int d;
+        if (c >= '0' && c <= '9') d = c - '0';
+        else if (c >= 'a' && c <= 'z') d = 10 + (c - 'a');
+        else if (c >= 'A' && c <= 'Z') d = 10 + (c - 'A');
+        else continue;
+        val = val * base + d;
+    }
+    return val;
+}
+
+int main() {
+    vector<pair<int, string>> inputs = {
+        {6, "13444211440455345511"},
+        {15, "aed7015a346d635"},
+        {15, "6aeeb69631c227c"},
+        {16, "e1b5e05623d881f"},
+        {8, "316034514573652620673"},
+        {3, "2122212201122002221120200210011020220200"},
+        {3, "20120221122211000100210021102001201112121"}
+    };
+
+    int k = 7;
+    vector<__int128> roots;
+    for (int i = 0; i < k; i++) {
+        roots.push_back(fromBase(inputs[i].second, inputs[i].first));
+    }
+
+    vector<__int128> coeffs;
+    coeffs.push_back(1);
+
+    for (auto root : roots) {
+        vector<__int128> newCoeffs;
+        newCoeffs.push_back(coeffs[0] * -root);
+        for (int i = 1; i < (int)coeffs.size(); i++) {
+            __int128 term1 = coeffs[i - 1];
+            __int128 term2 = coeffs[i] * -root;
+            newCoeffs.push_back(term1 + term2);
+        }
+        newCoeffs.push_back(coeffs.back());
+        coeffs = newCoeffs;
+    }
+
+    cout << "Roots (decimal): [";
+    for (int i = 0; i < roots.size(); i++) {
+        if (i) cout << ", ";
+        cout << toString(roots[i]);
+    }
+    cout << "]\n";
+
+    cout << "Polynomial coefficients (low -> high degree): [";
+    for (int i = 0; i < coeffs.size(); i++) {
+        if (i) cout << ", ";
+        cout << toString(coeffs[i]);
+    }
+    cout << "]\n";
+}
